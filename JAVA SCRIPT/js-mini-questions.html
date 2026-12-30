@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Mini Questions & Answers</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #f8fafc;
+    }
+    .toggle-all-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .question {
+      margin: 0 0 0.65rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    pre {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #7dd3fc;
+    }
+    .answer-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .answer-btn:hover {
+      background: #475569;
+    }
+    .answer {
+      display: none;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .answer.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>JavaScript Mini Questions &amp; Answers</h1>
+      <button class="toggle-all-btn" id="toggleAllBtn" type="button">Show All Answers</button>
+    </header>
+    <main id="quizList"></main>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. What is the difference between var, let, and const?",
+        a: "var is function-scoped, re-declarable, and hoisted as undefined. let and const are block-scoped and stay in the Temporal Dead Zone until initialized; let can be reassigned while const cannot be reassigned."
+      },
+      {
+        q: "2. What is the difference between == and ===?",
+        a: "== compares values after type coercion (\"5\" == 5 is true). === checks both value and type without coercion (\"5\" === 5 is false)."
+      },
+      {
+        q: "3. What does typeof null return, and how do you check if a value is an array?",
+        a: "typeof null returns \"object\" (a legacy quirk). Use Array.isArray(value) to reliably check for arrays."
+      },
+      {
+        q: "4. What is the output of this hoisting snippet?",
+        code: "console.log(a);\nvar a = 10;\nconsole.log(b);\nlet b = 20;",
+        a: "First line logs undefined (var is hoisted). Third line throws a ReferenceError because let is in the Temporal Dead Zone."
+      },
+      {
+        q: "5. What is a closure in JavaScript?",
+        code: "function counter() {\n  let n = 0;\n  return () => ++n;\n}",
+        a: "A closure is when an inner function retains access to variables from its outer function's scope even after the outer function has returned."
+      },
+      {
+        q: "6. What is the difference between map() and forEach()?",
+        a: "map() transforms each item and returns a new array of the same length. forEach() executes a callback for side effects and returns undefined."
+      },
+      {
+        q: "7. How does 'this' differ in regular functions vs arrow functions?",
+        a: "Regular functions bind 'this' dynamically based on how they are called. Arrow functions do not have their own 'this' and inherit it from their enclosing lexical scope."
+      },
+      {
+        q: "8. Which values are falsy in JavaScript?",
+        a: "The 8 falsy values are: false, 0, -0, 0n, \"\", null, undefined, and NaN."
+      },
+      {
+        q: "9. What is the console output order?",
+        code: "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');",
+        a: "Output: 1, 4, 3, 2. Synchronous code runs first (1, 4), then microtasks (Promise.then -> 3), then macrotasks (setTimeout -> 2)."
+      },
+      {
+        q: "10. What is the difference between shallow copy and deep copy?",
+        a: "A shallow copy ({ ...obj }, [...arr]) duplicates only the top level and shares nested references. A deep copy (structuredClone(obj)) recursively copies nested objects as well."
+      },
+      {
+        q: "11. What is event bubbling and how do you stop it?",
+        a: "Event bubbling is when an event propagates upward from the target element to its ancestors. Call event.stopPropagation() to stop it from bubbling further."
+      },
+      {
+        q: "12. What is the difference between getElementById() and querySelector()?",
+        a: "getElementById('id') matches an element by ID string only. querySelector('.cls') accepts any CSS selector and returns the first matching element (or null)."
+      }
+    ];
+
+    const quizList = document.getElementById("quizList");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let allVisible = false;
+
+    questions.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const title = document.createElement("p");
+      title.className = "question";
+      title.textContent = item.q;
+      card.appendChild(title);
+
+      if (item.code) {
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = item.code;
+        pre.appendChild(code);
+        card.appendChild(pre);
+      }
+
+      const btn = document.createElement("button");
+      btn.className = "answer-btn";
+      btn.type = "button";
+      btn.textContent = "Show Answer";
+
+      const ans = document.createElement("div");
+      ans.className = "answer";
+      ans.textContent = item.a;
+
+      btn.addEventListener("click", () => {
+        const isShown = ans.classList.toggle("visible");
+        btn.textContent = isShown ? "Hide Answer" : "Show Answer";
+      });
+
+      card.appendChild(btn);
+      card.appendChild(ans);
+      quizList.appendChild(card);
+    });
+
+    toggleAllBtn.addEventListener("click", () => {
+      allVisible = !allVisible;
+      document.querySelectorAll(".answer").forEach((el) => {
+        el.classList.toggle("visible", allVisible);
+      });
+      document.querySelectorAll(".answer-btn").forEach((btn) => {
+        btn.textContent = allVisible ? "Hide Answer" : "Show Answer";
+      });
+      toggleAllBtn.textContent = allVisible ? "Hide All Answers" : "Show All Answers";
+    });
+  </script>
+</body>
+</html>
